@@ -1,1 +1,6 @@
 api/config.php
+wordpress/
+sql/
+.cursor/
+.vscode/
+

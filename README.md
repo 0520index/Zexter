@@ -34,23 +34,23 @@
 
 フォームは `api/contact.php` 経由で MySQL に保存し、設定すれば通知メールも送ります。
 
+**重要:** DBパスワードなど機密情報は、サーバー上の `api/config.php` にだけ記入してください。リポジトリ・チャット・メールには書かないでください（`config.php` は `.gitignore` 対象）。
+
 ### 1. データベースとテーブル
 
 1. さくらのコントロールパネルでデータベースを作成
 2. phpMyAdmin にログインし、作成した DB を選択
 3. 「SQL」タブで `sql/contacts.sql` の内容を実行（`contacts` テーブルが作られます）
 
-### 2. PHP 設定
+### 2. PHP 設定（サーバー上のみ）
 
-1. `api/config.sample.php` を `api/config.php` にコピー（リポジトリにはサンプルあり）
-2. `api/config.php` にホスト名・DB名・ユーザー名・パスワードを記入  
-   （ホスト例: `mysql80.db.sakura.ne.jp`）
-3. `mail_to` / `mail_from` を実在するさくらメールアドレスに変更  
-   （`mail_from` は自ドメインのアドレス推奨）
+1. サーバーで `api/config.sample.php` を `api/config.php` にコピー
+2. サーバー上の `config.php` にだけ、ホスト名・DB名・ユーザー名・パスワード・メールアドレスを記入
+3. `mail_from` は自ドメインのアドレスを推奨
 
 ### 3. アップロード
 
-静的 HTML / CSS / JS とあわせて `api/` と `sql/` を公開ディレクトリへアップロードしてください。  
+静的 HTML / CSS / JS とあわせて `api/` を公開ディレクトリへアップロードしてください。  
 ローカルの `file://` では PHP が動かないため、送信確認はサーバー上で行ってください。
 
 ### 4. 確認

@@ -215,7 +215,7 @@
       };
 
       try {
-        const res = await fetch("api/contact.php", {
+        const res = await fetch("../api/contact.php", {
           method: "POST",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify(payload),

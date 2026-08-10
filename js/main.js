@@ -170,29 +170,73 @@
     });
   });
 
-  /* ---- Contact form (demo) ---- */
+  /* ---- Contact form ---- */
   const form = document.querySelector("#contact-form");
   if (form) {
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const status = form.querySelector(".form-status");
+      const submitBtn = form.querySelector('[type="submit"]');
       const required = form.querySelectorAll("[required]");
       let ok = true;
       required.forEach((field) => {
         if (!String(field.value || "").trim()) ok = false;
       });
+
+      const setStatus = (text, isError) => {
+        if (!status) return;
+        status.textContent = text;
+        status.classList.add("is-visible");
+        status.classList.toggle("is-error", Boolean(isError));
+      };
+
       if (!ok) {
-        if (status) {
-          status.textContent = "必須項目をご入力ください。";
-          status.classList.add("is-visible");
-        }
+        setStatus("必須項目をご入力ください。", true);
         return;
       }
-      if (status) {
-        status.textContent = "送信イメージです。本番ではメール送信などに接続します。ありがとうございます。";
-        status.classList.add("is-visible");
+
+      const email = form.querySelector("#email");
+      if (email && email.validity && !email.validity.valid) {
+        setStatus("メールアドレスの形式をご確認ください。", true);
+        return;
       }
-      form.reset();
+
+      if (submitBtn) submitBtn.disabled = true;
+      setStatus("送信中です…", false);
+
+      const fd = new FormData(form);
+      const payload = {
+        name: String(fd.get("name") || "").trim(),
+        email: String(fd.get("email") || "").trim(),
+        tel: String(fd.get("tel") || "").trim(),
+        topic: String(fd.get("topic") || "").trim(),
+        message: String(fd.get("message") || "").trim(),
+        website: String(fd.get("website") || "").trim(),
+      };
+
+      try {
+        const res = await fetch("api/contact.php", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payload),
+        });
+        let data = null;
+        try {
+          data = await res.json();
+        } catch (_) {
+          data = null;
+        }
+        if (!res.ok || !data || !data.ok) {
+          setStatus((data && data.message) || "送信に失敗しました。しばらくしてから再度お試しください。", true);
+          return;
+        }
+        setStatus(data.message || "お問い合わせを受け付けました。", false);
+        form.reset();
+      } catch (_) {
+        setStatus("通信エラーが発生しました。ネットワークをご確認のうえ、再度お試しください。", true);
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
     });
   }
 })();

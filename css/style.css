@@ -1677,6 +1677,7 @@ textarea {
 .form {
   display: grid;
   gap: 1.25rem;
+  position: relative;
 }
 
 .form-field label {
@@ -1723,6 +1724,18 @@ textarea {
 
 .form-status.is-visible {
   opacity: 1;
+}
+
+.form-status.is-error {
+  color: #b42318;
+}
+
+.form-hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 /* ---- Footer ---- */

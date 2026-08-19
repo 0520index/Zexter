@@ -32,9 +32,16 @@
     });
   });
 
-  requestAnimationFrame(() => {
+  const playEnterTransition = () => {
+    transition.classList.remove("is-leaving");
     transition.classList.add("is-entering");
     setTimeout(() => transition.classList.remove("is-entering"), 700);
+  };
+
+  requestAnimationFrame(playEnterTransition);
+
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) playEnterTransition();
   });
 
   /* ---- Custom cursor ---- */

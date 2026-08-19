@@ -38,6 +38,10 @@
       };
       requestAnimationFrame(tick);
     }
+
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) finish();
+    });
   }
 
   const constellation = document.querySelector(".constellation");

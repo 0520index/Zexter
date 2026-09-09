@@ -60,7 +60,7 @@
       <div class="wrap">
         <p class="eyebrow reveal">SERVICES</p>
         <h1 class="heading reveal reveal-delay-1">事業内容</h1>
-        <p class="lead reveal reveal-delay-2">いま扱っている分野をカードで一覧にしました。気になる分野を選んで詳細をご確認ください。</p>
+        <p class="lead reveal reveal-delay-2">いま扱っている分野をカードで一覧にしました。気になる分野を選んで、各事業の専用ページへ進んでください。</p>
       </div>
     </section>
 
@@ -79,8 +79,7 @@
                 <span>予防の相談</span>
               </div>
             </div>
-            <a class="service-tile__link" href="https://rescue-samurai.com/" target="_blank"
-              rel="noopener noreferrer">相談する →</a>
+            <a class="service-tile__link" href="services/pest.html">詳しく見る →</a>
           </article>
 
           <article class="service-tile reveal reveal-delay-1" id="electric">
@@ -94,7 +93,7 @@
                 <span>点検・整備</span>
               </div>
             </div>
-            <a class="service-tile__link" href="contact.html">相談する →</a>
+            <a class="service-tile__link" href="services/electric.html">詳しく見る →</a>
           </article>
 
           <article class="service-tile reveal reveal-delay-2" id="cleaning">
@@ -108,7 +107,7 @@
                 <span>施設・店舗</span>
               </div>
             </div>
-            <a class="service-tile__link" href="contact.html">相談する →</a>
+            <a class="service-tile__link" href="services/cleaning.html">詳しく見る →</a>
           </article>
 
           <article class="service-tile reveal" id="buyout">
@@ -122,7 +121,7 @@
                 <span>モノの循環</span>
               </div>
             </div>
-            <a class="service-tile__link" href="contact.html">相談する →</a>
+            <a class="service-tile__link" href="services/buyout.html">詳しく見る →</a>
           </article>
 
           <article class="service-tile reveal reveal-delay-1" id="ad">
@@ -136,7 +135,7 @@
                 <span>届け方の整理</span>
               </div>
             </div>
-            <a class="service-tile__link" href="contact.html">相談する →</a>
+            <a class="service-tile__link" href="services/ad.html">詳しく見る →</a>
           </article>
 
           <article class="service-tile service-tile--soon reveal reveal-delay-2" id="soon">
@@ -183,16 +182,7 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=1.05"></script>
-  <script>
-    (function () {
-      const id = location.hash.replace("#", "");
-      if (!id) return;
-      const target = document.getElementById(id);
-      if (!target) return;
-      setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "center" }), 200);
-    })();
-  </script>
+  <script src="js/main.js?v=1.06"></script>
 </body>
 
 </html>

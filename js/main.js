@@ -7,6 +7,8 @@
   if (isTouch) document.body.classList.add("is-touch");
 
   /* ---- Page transition curtain ---- */
+  const NAV_KEY = "zexter-page-transition";
+  const INTRO_KEY = "zexter-intro-v5";
   const transition = document.createElement("div");
   transition.className = "page-transition";
   transition.setAttribute("aria-hidden", "true");
@@ -25,6 +27,7 @@
       if (url.origin !== window.location.origin) return;
       if (url.pathname === window.location.pathname && url.hash) return;
       e.preventDefault();
+      sessionStorage.setItem(NAV_KEY, "1");
       transition.classList.add("is-leaving");
       setTimeout(() => {
         window.location.href = href;
@@ -34,18 +37,36 @@
 
   const playEnterTransition = () => {
     transition.classList.remove("is-leaving");
-    transition.classList.add("is-entering");
-    setTimeout(() => transition.classList.remove("is-entering"), 700);
+    transition.classList.add("is-covered");
+    requestAnimationFrame(() => {
+      transition.classList.remove("is-covered");
+      transition.classList.add("is-entering");
+      setTimeout(() => transition.classList.remove("is-entering"), 700);
+    });
   };
 
-  requestAnimationFrame(playEnterTransition);
+  const fromInternalNav = sessionStorage.getItem(NAV_KEY) === "1";
+  sessionStorage.removeItem(NAV_KEY);
+  const introPending =
+    Boolean(document.querySelector(".intro")) && !sessionStorage.getItem(INTRO_KEY);
+
+  if (fromInternalNav && !introPending) {
+    /* Cover first paint, then lift — avoids a bare-page flash */
+    transition.classList.add("is-covered");
+    requestAnimationFrame(playEnterTransition);
+  } else if (!introPending) {
+    requestAnimationFrame(playEnterTransition);
+  }
 
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) playEnterTransition();
   });
 
   /* ---- Custom cursor ---- */
-  if (!isTouch && !prefersReduced) {
+  /* Always enable on pointer devices. Hiding the system cursor without a
+     custom one (e.g. when prefers-reduced-motion) left the pointer invisible. */
+  if (!isTouch) {
+    document.body.classList.add("has-custom-cursor");
     const cursor = document.createElement("div");
     const follower = document.createElement("div");
     cursor.className = "cursor";

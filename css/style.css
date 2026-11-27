@@ -47,9 +47,13 @@ body {
   background: var(--white);
   line-height: 1.75;
   overflow-x: hidden;
-  cursor: none;
+  cursor: auto;
   letter-spacing: 0.02em;
   font-weight: 500;
+}
+
+body.has-custom-cursor {
+  cursor: none;
 }
 
 body.is-touch {
@@ -281,6 +285,12 @@ textarea {
   border-right: 1px solid rgba(201, 162, 39, 0.35);
 }
 
+/* Cover immediately on arrival from an internal link (no content flash) */
+.page-transition.is-covered span {
+  transform: scaleY(1);
+  transform-origin: bottom;
+}
+
 .page-transition.is-leaving span {
   animation: curtainDown 0.55s var(--ease-out) forwards;
 }
@@ -344,23 +354,38 @@ textarea {
 }
 
 /* ---- Intro splash ---- */
+html.is-intro,
+html.is-intro body {
+  overflow: hidden;
+}
+
+html.intro-skip .intro {
+  display: none !important;
+}
+
 .intro {
   position: fixed;
   inset: 0;
-  z-index: 9000;
+  /* Above .page-transition (10000) so the enter curtain can't cover the loader */
+  z-index: 10050;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2.5rem;
   background: var(--ink);
-  transition: opacity 0.6s var(--ease-hard), visibility 0.6s;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.85s var(--ease-out), visibility 0.85s, transform 0.85s var(--ease-out);
 }
 
 .intro.is-done {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  transform: scale(1.02);
+  /* Drop below .page-transition so leave curtains aren't hidden */
+  z-index: 0;
 }
 
 .intro__mark {
@@ -375,15 +400,15 @@ textarea {
   color: var(--gold-foil);
   text-transform: uppercase;
   clip-path: inset(0 100% 0 0);
-  animation: clipReveal 1s var(--ease-hard) 0.15s forwards;
+  animation: clipReveal 1.15s var(--ease-out) 0.1s forwards;
 }
 
 .intro__line {
   width: 0;
   height: 2px;
   margin: 1.25rem auto 0;
-  background: var(--gold);
-  animation: growLine 0.7s var(--ease-hard) 0.7s forwards;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  animation: growLine 0.9s var(--ease-out) 0.55s forwards;
 }
 
 .intro__sub {
@@ -394,14 +419,14 @@ textarea {
   letter-spacing: 0.45em;
   color: rgba(240, 215, 140, 0.65);
   opacity: 0;
-  animation: fadeUp 0.6s var(--ease-hard) 1s forwards;
+  animation: fadeUp 0.8s var(--ease-out) 0.85s forwards;
 }
 
 .intro__loader {
-  width: min(220px, 42vw);
+  width: min(240px, 48vw);
   text-align: center;
-  opacity: 0;
-  animation: fadeUp 0.5s var(--ease-hard) 0.2s forwards;
+  /* Visible immediately — do not depend on delayed CSS fade */
+  opacity: 1;
 }
 
 .intro__percent {
@@ -410,7 +435,7 @@ textarea {
   justify-content: center;
   gap: 0.08em;
   font-family: var(--font-num);
-  font-size: clamp(1.6rem, 4.5vw, 2.4rem);
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
   font-weight: 700;
   letter-spacing: 0.04em;
   color: var(--gold-bright);
@@ -426,17 +451,21 @@ textarea {
 }
 
 .intro__bar {
-  margin-top: 0.85rem;
-  height: 1px;
-  background: rgba(240, 215, 140, 0.18);
+  margin-top: 1rem;
+  height: 2px;
+  background: rgba(240, 215, 140, 0.16);
   overflow: hidden;
 }
 
 .intro__bar-fill {
-  width: 0%;
+  width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright), var(--gold-deep));
+  background-size: 200% 100%;
+  transform: scaleX(0);
   transform-origin: left center;
+  animation: introBarShimmer 2.4s linear infinite;
+  will-change: transform;
 }
 
 @keyframes clipReveal {
@@ -446,6 +475,12 @@ textarea {
 }
 
 @keyframes shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@keyframes introBarShimmer {
   to {
     background-position: 200% center;
   }
@@ -572,6 +607,10 @@ textarea {
   border: 1px solid var(--line);
   background: transparent;
   position: relative;
+  cursor: pointer;
+}
+
+body.has-custom-cursor .nav-toggle {
   cursor: none;
 }
 
@@ -706,8 +745,12 @@ textarea {
   position: relative;
   overflow: hidden;
   transition: color 0.3s;
-  cursor: none;
+  cursor: pointer;
   clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+body.has-custom-cursor .btn {
+  cursor: none;
 }
 
 .btn::before {
@@ -1181,9 +1224,13 @@ textarea {
   position: relative;
   overflow: hidden;
   transition: background 0.35s, color 0.35s;
-  cursor: none;
+  cursor: pointer;
   border: 1px solid var(--ink);
   scroll-margin-top: calc(var(--nav-h) + 1.5rem);
+}
+
+body.has-custom-cursor .service-tile {
+  cursor: none;
 }
 
 .service-tile::before {
@@ -1623,8 +1670,12 @@ textarea {
   background: transparent;
   border: none;
   text-align: left;
-  cursor: none;
+  cursor: pointer;
   color: var(--ink);
+}
+
+body.has-custom-cursor .service-panel__trigger {
+  cursor: none;
 }
 
 .service-panel__trigger:hover .service-panel__title {
@@ -1818,6 +1869,12 @@ textarea {
   outline: none;
   transition: border-color 0.3s;
   border-radius: 0;
+  cursor: text;
+}
+
+body.has-custom-cursor .form-field input,
+body.has-custom-cursor .form-field select,
+body.has-custom-cursor .form-field textarea {
   cursor: none;
 }
 
@@ -2129,20 +2186,20 @@ textarea {
 
 @media (prefers-reduced-motion: reduce) {
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
+  /* Keep brand atmosphere + page curtains.
+     Only calm continuous interaction motion. */
   .reveal {
     opacity: 1;
     transform: none;
+    transition: none;
   }
 
-  .fx-field {
-    display: none;
+  .cursor,
+  .cursor-follower,
+  .btn,
+  .btn__arrow,
+  .scroll-cue {
+    animation: none !important;
+    transition: none !important;
   }
 }

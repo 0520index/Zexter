@@ -1,42 +1,56 @@
 /* Home-only: intro + orbit parallax */
 
 (() => {
+  const INTRO_KEY = "zexter-intro-v5";
   const intro = document.querySelector(".intro");
   if (intro) {
-    const seen = sessionStorage.getItem("zexter-intro-v3");
     const percentEl = intro.querySelector("[data-intro-percent]");
     const barEl = intro.querySelector("[data-intro-bar]");
-    const prefersReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const seen = sessionStorage.getItem(INTRO_KEY);
+    let finished = false;
+
+    const setProgress = (p) => {
+      const value = Math.round(p * 100);
+      if (percentEl) percentEl.textContent = String(value);
+      if (barEl) barEl.style.transform = `scaleX(${p})`;
+    };
 
     const finish = () => {
-      if (percentEl) percentEl.textContent = "100";
-      if (barEl) barEl.style.width = "100%";
+      if (finished) return;
+      finished = true;
+      setProgress(1);
       intro.classList.add("is-done");
-      sessionStorage.setItem("zexter-intro-v3", "1");
+      document.documentElement.classList.remove("is-intro");
+      sessionStorage.setItem(INTRO_KEY, "1");
     };
 
     if (seen) {
+      /* Returning within the same tab/session — skip splash */
+      setProgress(1);
       intro.classList.add("is-done");
-    } else if (prefersReduced) {
-      finish();
     } else {
-      const duration = 2000;
+      document.documentElement.classList.add("is-intro");
+      setProgress(0);
+
+      const duration = 2800;
       const start = performance.now();
-      const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+      /* Smooth ease-in-out: slow start, glide, soft settle into 100% */
+      const easeInOutQuart = (t) =>
+        t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2;
 
       const tick = (now) => {
+        if (finished) return;
         const t = Math.min(1, (now - start) / duration);
-        const p = easeOutCubic(t);
-        const value = Math.round(p * 100);
-        if (percentEl) percentEl.textContent = String(value);
-        if (barEl) barEl.style.width = `${p * 100}%`;
+        setProgress(easeInOutQuart(t));
         if (t < 1) {
           requestAnimationFrame(tick);
         } else {
-          setTimeout(finish, 280);
+          setTimeout(finish, 420);
         }
       };
       requestAnimationFrame(tick);
+      /* Failsafe: never leave visitors stuck on the splash */
+      setTimeout(finish, duration + 2000);
     }
 
     window.addEventListener("pageshow", (event) => {
